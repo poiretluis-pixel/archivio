@@ -10,7 +10,7 @@
 <title>Life Planning</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2231%22 fill=%22%2326321f%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2227%22 fill=%22none%22 stroke=%22%23c9a54e%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M22 18v28h12M28.5 46V22h7.5a6.8 6.8 0 0 1 0 13.6h-7.5%22 fill=%22none%22 stroke=%22%23c9a54e%22 stroke-width=%224.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2241.5%22 cy=%2246%22 r=%222.6%22 fill=%22%23c9a54e%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
-<!-- Versione costruita il 2026-11-24. Sorgenti e formato dei dati: vedi LEGGIMI.md -->
+<!-- Versione costruita il 2026-11-30. Sorgenti e formato dei dati: vedi LEGGIMI.md -->
 <style>
 :root{
   --fondo:#ece6d9; --carta:#fbf9f4; --inchiostro:#2a2620; --inchiostro2:#5a5348; --tenue:#7d7466; --linea:#ddd5c6; --linea2:#ebe5d8;
@@ -445,13 +445,16 @@ a.sito-link:hover strong{color:var(--marca)}
 }
 @media (max-width:560px){.sp-attivita{flex-wrap:wrap}.sp-numeri{width:100%;justify-content:flex-start;padding-left:3.2rem}}
 @media (max-width:560px){.sp-meglio{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.sp-meglio-voce{flex-direction:column;align-items:flex-start;gap:.25rem;padding:.6rem .65rem}.sp-meglio-voce strong{font-size:.86rem}}
+
+/* Icona del servizio (personal o corso) prima del nome del cliente */
+.icona-servizio { display: inline-block; margin-right: .35em; cursor: help; }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <noscript>Questa pagina ha bisogno di JavaScript per decifrare i dati.</noscript>
 <script>
-const VERSIONE_PAGINA = '5264cf393472';
+const VERSIONE_PAGINA = 'd2b3dbfdf3d7';
 'use strict';
 /* ===== 1. Utilità di base ===== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -2712,6 +2715,8 @@ function presenzeCliente(c, lista = presenzeFatte()) {
 }
 const delMese = (l, mese) => l.filter(x => (x.data || '').startsWith(mese));
 const attivoPt = c => (c.stato || 'attivo') === 'attivo';
+/* Icona del servizio accanto al nome: corso posturale o personal training. */
+const iconaServizio = c => { const corso = c.servizio === CORSO_PT, t = corso ? 'Corso posturale' : 'Personal training'; return h('span', { class: 'icona-servizio', title: t, 'aria-label': t, role: 'img' }, corso ? '🧘' : '🏋️'); };
 /* Importo di una seduta: quello scritto nella presenza (per il corso, quello del partecipante), altrimenti la tariffa del cliente. */
 function importoSeduta(x, c) {
   if (lezioneCorso(x)) { const k = Object.keys(x.importi || {}).find(n => normaNome(n) === normaNome(c.titolo)); return k && typeof x.importi[k] === 'number' ? x.importi[k] : c.tariffa; }
@@ -2893,7 +2898,7 @@ function pannelloDettaglioMese(righe, mese) {
   return pannello(`Dettaglio di ${meseLungo(mese)}`,
     h('p', { class: 'attenuato piccolo' }, 'Giorni e ore in cui è venuto ogni cliente, sedute confermate. Accanto, l\'importo quando è diverso dalla tariffa.'),
     h('ul', { class: 'elenco dettaglio-pt' }, con.map(r => { const l = delMese(r.pres, mese).sort((a, b) => perData(a, b) || String(a.ora || '').localeCompare(String(b.ora || '')));
-      return h('li', {}, h('div', { class: 'tra' }, h('strong', {}, r.c.titolo), h('span', { class: 'attenuato piccolo' }, `${l.length} ${l.length === 1 ? 'seduta' : 'sedute'}${r.importo != null ? ', ' + fmtEuro(r.importo) : ''}`)),
+      return h('li', {}, h('div', { class: 'tra' }, h('span', {}, iconaServizio(r.c), h('strong', {}, r.c.titolo)), h('span', { class: 'attenuato piccolo' }, `${l.length} ${l.length === 1 ? 'seduta' : 'sedute'}${r.importo != null ? ', ' + fmtEuro(r.importo) : ''}`)),
         h('ul', { class: 'giorni-pt' }, l.map(x => voce(r, x)))); })));
 }
 function vistaPt(meseRotta) {
@@ -2941,7 +2946,7 @@ function vistaPt(meseRotta) {
       h('tbody', {}, mostrate.map(r => { const sc = statoScheda(r.c), ult = r.pres[r.pres.length - 1];
         const apri = () => dettaglioMesePt(r.c, mese), ferma = e => e.stopPropagation();
         return h('tr', { class: 'cliccabile', tabindex: 0, title: 'Apri le sedute del mese', onclick: apri, onkeydown: e => { if (e.key === 'Enter') apri(); } },
-          cella(h('span', {}, h('strong', {}, r.c.titolo), r.c.servizio === CORSO_PT ? h('span', { class: 'attenuato piccolo' }, ' corso') : null, !attivoPt(r.c) ? h('span', { class: 'attenuato piccolo' }, ' inattivo') : null)),
+          cella(h('span', {}, iconaServizio(r.c), h('strong', {}, r.c.titolo), !attivoPt(r.c) ? h('span', { class: 'attenuato piccolo' }, ' inattivo') : null)),
           cella(etichettaPagamento(r.c.pagamento)), cella(giorniAbituali(r.pres), 'attenuato'), cella(h('span', { class: 'contatore-pt', onclick: ferma },
             h('button', { type: 'button', class: 'btn piccolo', 'aria-label': 'Togli una seduta a ' + r.c.titolo, disabled: !r.sedute, onclick: () => { const m = delMese(r.pres, mese); if (m.length) togliSeduta(r.c, m[m.length - 1]); } }, '−'),
             h('strong', { class: 'num' }, String(r.sedute)),

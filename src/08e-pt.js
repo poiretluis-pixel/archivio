@@ -16,6 +16,8 @@ function presenzeCliente(c, lista = presenzeFatte()) {
 }
 const delMese = (l, mese) => l.filter(x => (x.data || '').startsWith(mese));
 const attivoPt = c => (c.stato || 'attivo') === 'attivo';
+/* Icona del servizio accanto al nome: corso posturale o personal training. */
+const iconaServizio = c => { const corso = c.servizio === CORSO_PT, t = corso ? 'Corso posturale' : 'Personal training'; return h('span', { class: 'icona-servizio', title: t, 'aria-label': t, role: 'img' }, corso ? '🧘' : '🏋️'); };
 /* Importo di una seduta: quello scritto nella presenza (per il corso, quello del partecipante), altrimenti la tariffa del cliente. */
 function importoSeduta(x, c) {
   if (lezioneCorso(x)) { const k = Object.keys(x.importi || {}).find(n => normaNome(n) === normaNome(c.titolo)); return k && typeof x.importi[k] === 'number' ? x.importi[k] : c.tariffa; }
@@ -197,7 +199,7 @@ function pannelloDettaglioMese(righe, mese) {
   return pannello(`Dettaglio di ${meseLungo(mese)}`,
     h('p', { class: 'attenuato piccolo' }, 'Giorni e ore in cui è venuto ogni cliente, sedute confermate. Accanto, l\'importo quando è diverso dalla tariffa.'),
     h('ul', { class: 'elenco dettaglio-pt' }, con.map(r => { const l = delMese(r.pres, mese).sort((a, b) => perData(a, b) || String(a.ora || '').localeCompare(String(b.ora || '')));
-      return h('li', {}, h('div', { class: 'tra' }, h('strong', {}, r.c.titolo), h('span', { class: 'attenuato piccolo' }, `${l.length} ${l.length === 1 ? 'seduta' : 'sedute'}${r.importo != null ? ', ' + fmtEuro(r.importo) : ''}`)),
+      return h('li', {}, h('div', { class: 'tra' }, h('span', {}, iconaServizio(r.c), h('strong', {}, r.c.titolo)), h('span', { class: 'attenuato piccolo' }, `${l.length} ${l.length === 1 ? 'seduta' : 'sedute'}${r.importo != null ? ', ' + fmtEuro(r.importo) : ''}`)),
         h('ul', { class: 'giorni-pt' }, l.map(x => voce(r, x)))); })));
 }
 function vistaPt(meseRotta) {
@@ -245,7 +247,7 @@ function vistaPt(meseRotta) {
       h('tbody', {}, mostrate.map(r => { const sc = statoScheda(r.c), ult = r.pres[r.pres.length - 1];
         const apri = () => dettaglioMesePt(r.c, mese), ferma = e => e.stopPropagation();
         return h('tr', { class: 'cliccabile', tabindex: 0, title: 'Apri le sedute del mese', onclick: apri, onkeydown: e => { if (e.key === 'Enter') apri(); } },
-          cella(h('span', {}, h('strong', {}, r.c.titolo), r.c.servizio === CORSO_PT ? h('span', { class: 'attenuato piccolo' }, ' corso') : null, !attivoPt(r.c) ? h('span', { class: 'attenuato piccolo' }, ' inattivo') : null)),
+          cella(h('span', {}, iconaServizio(r.c), h('strong', {}, r.c.titolo), !attivoPt(r.c) ? h('span', { class: 'attenuato piccolo' }, ' inattivo') : null)),
           cella(etichettaPagamento(r.c.pagamento)), cella(giorniAbituali(r.pres), 'attenuato'), cella(h('span', { class: 'contatore-pt', onclick: ferma },
             h('button', { type: 'button', class: 'btn piccolo', 'aria-label': 'Togli una seduta a ' + r.c.titolo, disabled: !r.sedute, onclick: () => { const m = delMese(r.pres, mese); if (m.length) togliSeduta(r.c, m[m.length - 1]); } }, '−'),
             h('strong', { class: 'num' }, String(r.sedute)),

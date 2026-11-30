@@ -517,6 +517,7 @@ async def main():
         celle = await riga.locator("td").all_inner_texts()
         controlla(celle[1].lower() == "carta" and "2" in celle[3] and celle[4].startswith("60") and celle[5] == "2 su 10" and "scade il" in celle[6], f"Anna: 2 sedute, 60 euro, pacchetto 2 su 10, scheda in scadenza {celle}")
         controlla((await A.locator(".tabella-pt tr:has-text('Bruno Prova') td").all_inner_texts())[4].startswith("100"), "tariffa fissa mensile")
+        controlla(await A.locator(".tabella-pt tr:has-text('Carla Corso') .icona-servizio[title='Corso posturale']").count() == 1 and await A.locator(".tabella-pt tr:has-text('Anna Prova') .icona-servizio[title='Personal training']").count() == 1, "icona del servizio: corso o personal")
         await A.click("button:has-text('Segna i presenti')")
         await A.check("#modale input[value='Carla Corso']")
         await A.click("#modale button:has-text('Salva')")

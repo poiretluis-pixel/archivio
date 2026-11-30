@@ -431,3 +431,6 @@ a.sito-link:hover strong{color:var(--marca)}
 }
 @media (max-width:560px){.sp-attivita{flex-wrap:wrap}.sp-numeri{width:100%;justify-content:flex-start;padding-left:3.2rem}}
 @media (max-width:560px){.sp-meglio{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.sp-meglio-voce{flex-direction:column;align-items:flex-start;gap:.25rem;padding:.6rem .65rem}.sp-meglio-voce strong{font-size:.86rem}}
+
+/* Icona del servizio (personal o corso) prima del nome del cliente */
+.icona-servizio { display: inline-block; margin-right: .35em; cursor: help; }
