@@ -37,6 +37,8 @@ const FUORI_MENU = ['lettura', 'viaggi', 'progetti'];
 /* Il patrimonio sta dentro Finanze come sezione: niente voce di menu né scheda propria (i dati restano nella cartella patrimonio). */
 const DENTRO_FINANZE = ['patrimonio'];
 /* Sezioni della pagina Finanze, raggiungibili da #/a/finanze/<sezione> e come sottomenu. */
+/* Diario alimentare: pasti della giornata, nell'ordine in cui compaiono. */
+const PASTI = ['Colazione', 'Spuntino', 'Pranzo', 'Merenda', 'Cena', 'Dopocena'];
 const SEZIONI_FINANZE = { '': 'Panoramica', conti: 'Conti', movimenti: 'Entrate e uscite', patrimonio: 'Patrimonio', tetti: 'Tetti di spesa' };
 
 const AREE_BASE = [
@@ -119,6 +121,10 @@ const AREE_BASE = [
     alimentazione: { nome: 'Piano alimentare', plur: 'Piani alimentari', titolo: v => v.titolo, colonne: ['data', 'titolo', 'calorie', 'stato'], campi: [
       c('titolo', 'Nome del piano', 'testo', { obbl: true }), c('data', 'Dal', 'data', { obbl: true }), c('autore', 'Prescritto da'), c('obiettivo', 'Obiettivo', 'scelta', { opzioni: ['Dimagrimento', 'Mantenimento', 'Massa', 'Salute'] }),
       c('calorie', 'Calorie giornaliere', 'numero'), c('stato', 'Stato', 'scelta', { opzioni: ['in uso', 'seguito poco', 'concluso'] }), c('sintesi', 'Sintesi del piano', 'lungo'), c('doc', 'Documento di origine', 'allegato')] },
+    pasto: { nome: 'Alimento mangiato', plur: 'Diario alimentare', titolo: v => v.alimento, colonne: ['data', 'pasto', 'alimento', 'grammi', 'kcal', 'proteine', 'carboidrati', 'grassi'], campi: [
+      c('data', 'Giorno', 'data', { obbl: true }), c('pasto', 'Pasto', 'scelta', { obbl: true, opzioni: PASTI }), c('alimento', 'Alimento', 'testo', { obbl: true, suggerisci: true }),
+      c('grammi', 'Quantità in grammi (o ml)', 'numero'), c('kcal', 'Calorie (kcal)', 'numero'), c('proteine', 'Proteine in grammi', 'numero'), c('carboidrati', 'Carboidrati in grammi', 'numero'), c('grassi', 'Grassi in grammi', 'numero'),
+      c('stimato', 'Valori stimati', 'si_no'), c('nota', 'Nota', 'lungo')] },
     osservazione: { nome: 'Osservazione', plur: 'Osservazioni e piano', titolo: v => v.titolo, colonne: ['data', 'titolo', 'priorita', 'stato'], campi: [
       c('data', 'Data', 'data', { obbl: true }), c('titolo', 'Titolo', 'testo', { obbl: true }), c('testo', 'Testo', 'lungo'), c('priorita', 'Priorità', 'scelta', { opzioni: ['alta', 'media', 'bassa'] }),
       c('stato', 'Stato', 'scelta', { opzioni: ['aperta', 'in corso', 'chiusa'] }), c('origine', 'Scritta da')] },

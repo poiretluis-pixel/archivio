@@ -207,6 +207,7 @@ i.g-barra1{background:var(--serie)} i.g-barra2{background:var(--serie2)}
   .menu a.attiva .conta{background:var(--marca-su);color:var(--marca)}
   .menu-gruppo{display:none}
   .menu a.m-sotto{display:none}
+  .menu a.m-sotto.m-fisso{display:flex;margin-left:0;border-left:1px solid var(--linea)}
   #vista{border-radius:14px;margin:0 8px 16px;padding:1.1rem 16px 2.5rem}
   h1{font-size:1.55rem}
   .solo-largo{display:none}
@@ -434,3 +435,10 @@ a.sito-link:hover strong{color:var(--marca)}
 
 /* Icona del servizio (personal o corso) prima del nome del cliente */
 .icona-servizio { display: inline-block; margin-right: .35em; cursor: help; }
+
+/* Alimentazione: diario dei pasti con i totali del giorno */
+.tabella-pasti td.num,.tabella-pasti th.destra{text-align:right;white-space:nowrap}
+.tabella-pasti tr.riga-pasto td{background:var(--linea2);font-weight:600;font-size:.88rem}
+.tabella-pasti tr.riga-totale td{font-weight:700;border-top:2px solid var(--linea)}
+.barra-kcal{height:.55rem;border-radius:99px;background:var(--linea2);overflow:hidden;margin-top:.35rem;max-width:16rem}
+.barra-kcal span{display:block;height:100%;background:var(--marca);border-radius:99px}

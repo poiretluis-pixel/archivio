@@ -221,6 +221,7 @@ function cruscottoSalute() {
     pannelloSerie('Dati del dispositivo', voci('salute', 'sensore').filter(v => !META_MEDITAZIONE.test(v.metrica || '')), 'Nessun dato del dispositivo. Arrivano da soli ogni notte una volta attivato lo scaricamento Garmin (Impostazioni). In alternativa puoi importare un CSV.', btn('Importa CSV', () => apriImportaCsv('salute', 'sensore'))),
     pannelloSerie('Peso e misure', voci('salute', 'corpo'), 'Nessuna misura del corpo registrata.', btn('Aggiungi misura', () => apriModulo('salute', 'corpo'), 'primario')),
     visite.length ? pannello('Visite e referti', tabella('salute', 'visita', visite, { limite: 6, filtro: false })) : null,
+    pannelloAlimentazioneOggi(),
     voci('salute', 'alimentazione').length ? pannello('Alimentazione', tabella('salute', 'alimentazione', voci('salute', 'alimentazione'), { filtro: false })) : null,
   ];
 }

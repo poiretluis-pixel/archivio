@@ -230,7 +230,7 @@ function ambito() { try { const a = sessionStorage.getItem('lp-ambito'); return 
 function scegliAmbito(a) { S.ambito = a || ''; try { a ? sessionStorage.setItem('lp-ambito', a) : sessionStorage.removeItem('lp-ambito'); } catch (e) { /* vale solo per questa visita */ } }
 function ambitoDi(r) {
   if (['task', 'da-fare', 'mail', 'pt', 'siti'].includes(r[0]) || (r[0] === 'a' && AREE_LAVORO.includes(r[1]))) return 'lavoro';
-  if (!r.length || r[0] === 'a' || r[0] === 'passioni' || r[0] === 'spese') return 'privata';
+  if (!r.length || r[0] === 'a' || r[0] === 'passioni' || r[0] === 'spese' || r[0] === 'alimentazione') return 'privata';
   return '';
 }
 const contaLavoro = () => quantiOggi('attivita');
@@ -273,6 +273,7 @@ function menu(rotta) {
       area('finanze') && finAperta ? Object.entries(SEZIONI_FINANZE).filter(([k]) => k).map(([k, nome]) => v('#/a/finanze/' + k, nome, 'fin:' + k, 0, true)) : null,
       /* Sport e Mindfulness sono voci proprie (prima Passioni e Progetti); Lettura, Viaggi e Progetti non sono nel menu. */
       aree().map(a => (FUORI_MENU.includes(a.id) || AREE_LAVORO.includes(a.id) || DENTRO_FINANZE.includes(a.id) || ['organizzazione', 'finanze'].includes(a.id) ? null
+        : a.id === 'salute' ? [v('#/a/salute', a.nome, 'a/salute'), (el => (el.classList.add('m-fisso'), el))(v('#/alimentazione', 'Alimentazione', 'alimentazione', 0, true))]
         : v('#/a/' + a.id, a.nome, 'a/' + a.id)))] : null,
     gruppo('Archivio', 'archivio'),
     v('#/rapporti', 'Rapporti', 'rapporti'), v('#/scadenze', 'Scadenze', 'scadenze', scadute), v('#/documenti', 'Documenti', 'documenti', allegati().filter(a => a.stato === 'da elaborare').length), v('#/impostazioni', 'Impostazioni', 'impostazioni'));
@@ -327,6 +328,7 @@ function vistaPer(r) {
   if (r[0] === 'passioni') return vistaArea(area('sport')); /* vecchi collegamenti a Passioni: aprono Sport */
   if (r[0] === 'pt') return vistaPt(r[1]);
   if (r[0] === 'spese') return vistaSpese(r[1]);
+  if (r[0] === 'alimentazione') return vistaAlimentazione(r[1]);
   if (r[0] === 'scadenze') return vistaScadenze();
   if (r[0] === 'rapporti') return vistaRapporti(r[1]);
   if (r[0] === 'documenti') return vistaDocumenti();
