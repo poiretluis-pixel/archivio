@@ -221,7 +221,6 @@ i.g-barra1{background:var(--serie)} i.g-barra2{background:var(--serie2)}
   .menu a.attiva .conta{background:var(--marca-su);color:var(--marca)}
   .menu-gruppo{display:none}
   .menu a.m-sotto{display:none}
-  .menu a.m-sotto.m-fisso{display:flex;margin-left:0;border-left:1px solid var(--linea)}
   #vista{border-radius:14px;margin:0 8px 16px;padding:1.1rem 16px 2.5rem}
   h1{font-size:1.55rem}
   .solo-largo{display:none}
@@ -456,13 +455,26 @@ a.sito-link:hover strong{color:var(--marca)}
 .tabella-pasti tr.riga-totale td{font-weight:700;border-top:2px solid var(--linea)}
 .barra-kcal{height:.55rem;border-radius:99px;background:var(--linea2);overflow:hidden;margin-top:.35rem;max-width:16rem}
 .barra-kcal span{display:block;height:100%;background:var(--marca);border-radius:99px}
+.regole{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.regole li{padding:.55rem .75rem;border:1px solid var(--linea);border-radius:10px;cursor:pointer}
+.regole li:hover{background:var(--linea2)}
+.regole .categoria{font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tenue)}
+.colonne-regole{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem 1.6rem}
+.tabella-menu td{vertical-align:top;min-width:9rem}
+.tabella-menu tr.oggi td{background:var(--marca-tenue)}
+@media (max-width:820px){
+  .tabella-menu thead{display:none}
+  .tabella-menu tr{display:block;border-bottom:1px solid var(--linea);padding:.5rem .4rem}
+  .tabella-menu td{display:block;min-width:0;padding:.15rem 0;border:0}
+  .tabella-menu td[data-et]::before{content:attr(data-et) ": ";font-weight:600;color:var(--inchiostro2)}
+}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <noscript>Questa pagina ha bisogno di JavaScript per decifrare i dati.</noscript>
 <script>
-const VERSIONE_PAGINA = 'a7a0496fa895';
+const VERSIONE_PAGINA = '38aeb631f558';
 'use strict';
 /* ===== 1. Utilità di base ===== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1180,6 +1192,12 @@ const DENTRO_FINANZE = ['patrimonio'];
 /* Sezioni della pagina Finanze, raggiungibili da #/a/finanze/<sezione> e come sottomenu. */
 /* Diario alimentare: pasti della giornata, nell'ordine in cui compaiono. */
 const PASTI = ['Colazione', 'Spuntino', 'Pranzo', 'Merenda', 'Cena', 'Dopocena'];
+/* Piano alimentare: regole (cosa ridurre, cosa va bene, abitudini), menù tipo della settimana e prove di reintroduzione. */
+const GRUPPI_REGOLE = ['Da ridurre', 'Va bene', 'Abitudine'];
+const GIORNI_MENU = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+const ESITI_PROVA = ['ok', 'lieve', 'no'];
+/* Sezioni della pagina Alimentazione, raggiungibili da #/alimentazione/<sezione>. */
+const SEZIONI_ALIMENTAZIONE = { '': 'Diario', piano: 'Piano e consigli', menu: 'Menù settimanale' };
 const SEZIONI_FINANZE = { '': 'Panoramica', conti: 'Conti', movimenti: 'Entrate e uscite', patrimonio: 'Patrimonio', tetti: 'Tetti di spesa' };
 
 const AREE_BASE = [
@@ -1266,6 +1284,15 @@ const AREE_BASE = [
       c('data', 'Giorno', 'data', { obbl: true }), c('pasto', 'Pasto', 'scelta', { obbl: true, opzioni: PASTI }), c('alimento', 'Alimento', 'testo', { obbl: true, suggerisci: true }),
       c('grammi', 'Quantità in grammi (o ml)', 'numero'), c('kcal', 'Calorie (kcal)', 'numero'), c('proteine', 'Proteine in grammi', 'numero'), c('carboidrati', 'Carboidrati in grammi', 'numero'), c('grassi', 'Grassi in grammi', 'numero'),
       c('stimato', 'Valori stimati', 'si_no'), c('nota', 'Nota', 'lungo')] },
+    regola: { nome: 'Regola alimentare', plur: 'Regole alimentari', titolo: v => v.titolo, colonne: ['gruppo', 'categoria', 'titolo'], campi: [
+      c('gruppo', 'Gruppo', 'scelta', { obbl: true, opzioni: GRUPPI_REGOLE }), c('categoria', 'Categoria (es. Verdure, Carboidrati)', 'testo', { suggerisci: true }),
+      c('titolo', 'Regola', 'testo', { obbl: true }), c('dettaglio', 'Dettaglio (porzioni, eccezioni)', 'lungo'), c('ordine', 'Ordine', 'numero'), c('piano', 'Piano', 'testo', { suggerisci: true })] },
+    menu: { nome: 'Giorno del menù', plur: 'Menù settimanale', titolo: v => v.giorno, colonne: ['giorno', 'colazione', 'pranzo', 'cena'], campi: [
+      c('giorno', 'Giorno', 'scelta', { obbl: true, opzioni: GIORNI_MENU }), c('colazione', 'Colazione', 'lungo'), c('pranzo', 'Pranzo', 'lungo'), c('cena', 'Cena', 'lungo'),
+      c('spuntini', 'Spuntini', 'lungo'), c('piano', 'Piano', 'testo', { suggerisci: true }), c('nota', 'Nota', 'lungo')] },
+    reintroduzione: { nome: 'Prova di reintroduzione', plur: 'Reintroduzione', titolo: v => v.gruppo, colonne: ['ordine', 'gruppo', 'alimento', 'data', 'esito'], campi: [
+      c('gruppo', 'Gruppo', 'testo', { obbl: true }), c('alimento', 'Alimento di prova', 'testo'), c('ordine', 'Ordine', 'numero'), c('data', 'Iniziata il', 'data'),
+      c('esito', 'Esito', 'scelta', { opzioni: ESITI_PROVA }), c('nota', 'Nota', 'lungo')] },
     osservazione: { nome: 'Osservazione', plur: 'Osservazioni e piano', titolo: v => v.titolo, colonne: ['data', 'titolo', 'priorita', 'stato'], campi: [
       c('data', 'Data', 'data', { obbl: true }), c('titolo', 'Titolo', 'testo', { obbl: true }), c('testo', 'Testo', 'lungo'), c('priorita', 'Priorità', 'scelta', { opzioni: ['alta', 'media', 'bassa'] }),
       c('stato', 'Stato', 'scelta', { opzioni: ['aperta', 'in corso', 'chiusa'] }), c('origine', 'Scritta da')] },
@@ -1759,7 +1786,7 @@ function menu(rotta) {
       area('finanze') && finAperta ? Object.entries(SEZIONI_FINANZE).filter(([k]) => k).map(([k, nome]) => v('#/a/finanze/' + k, nome, 'fin:' + k, 0, true)) : null,
       /* Sport e Mindfulness sono voci proprie (prima Passioni e Progetti); Lettura, Viaggi e Progetti non sono nel menu. */
       aree().map(a => (FUORI_MENU.includes(a.id) || AREE_LAVORO.includes(a.id) || DENTRO_FINANZE.includes(a.id) || ['organizzazione', 'finanze'].includes(a.id) ? null
-        : a.id === 'salute' ? [v('#/a/salute', a.nome, 'a/salute'), (el => (el.classList.add('m-fisso'), el))(v('#/alimentazione', 'Alimentazione', 'alimentazione', 0, true))]
+        : a.id === 'salute' ? [v('#/a/salute', a.nome, 'a/salute'), v('#/alimentazione', 'Alimentazione', 'alimentazione')]
         : v('#/a/' + a.id, a.nome, 'a/' + a.id)))] : null,
     gruppo('Archivio', 'archivio'),
     v('#/rapporti', 'Rapporti', 'rapporti'), v('#/scadenze', 'Scadenze', 'scadenze', scadute), v('#/documenti', 'Documenti', 'documenti', allegati().filter(a => a.stato === 'da elaborare').length), v('#/impostazioni', 'Impostazioni', 'impostazioni'));
@@ -3636,7 +3663,7 @@ function pastoDellOra() {
 }
 const ordinePasto = v => { const i = PASTI.indexOf(v.pasto); return i < 0 ? PASTI.length : i; };
 
-function vistaAlimentazione(giornoRotta) {
+function aliDiario(giornoRotta) {
   const giorno = /^\d{4}-\d{2}-\d{2}$/.test(giornoRotta || '') ? giornoRotta : oggi();
   const tutti = voci('salute', 'pasto');
   const delGiorno = tutti.filter(v => v.data === giorno).sort((a, b) => ordinePasto(a) - ordinePasto(b) || (a.creato || '').localeCompare(b.creato || ''));
@@ -3666,15 +3693,12 @@ function vistaAlimentazione(giornoRotta) {
   const settimana = giorni.map(d => ({ d, t: totaliPasti(tutti.filter(v => v.data === d)) }));
 
   return h('div', {},
-    h('p', { class: 'briciole' }, h('a', { href: '#/a/salute' }, 'Salute e longevità'), ' / Alimentazione'),
-    h('div', { class: 'testa' },
-      h('div', {}, h('h1', {}, 'Alimentazione'), h('p', { class: 'sotto largo-testo' }, 'Quello che mangi giorno per giorno, con calorie e macronutrienti a confronto con l\'obiettivo del piano alimentare in uso.')),
-      h('div', { class: 'azioni' }, btn('Aggiungi alimento', aggiungi, 'primario'))),
     h('nav', { class: 'mese-nav azioni', 'aria-label': 'Giorno' },
       h('a', { class: 'btn piccolo', href: '#/alimentazione/' + giornoDopo(giorno, -1), 'aria-label': 'Giorno precedente' }, '‹'),
       h('strong', { class: 'mese-pt' }, fmtGiorno(giorno)),
       h('a', { class: 'btn piccolo', href: '#/alimentazione/' + giornoDopo(giorno, 1), 'aria-label': 'Giorno successivo' }, '›'),
-      giorno !== oggi() ? h('a', { class: 'btn piccolo', href: '#/alimentazione' }, 'Oggi') : null),
+      giorno !== oggi() ? h('a', { class: 'btn piccolo', href: '#/alimentazione' }, 'Oggi') : null,
+      btn('Aggiungi alimento', aggiungi, 'primario piccolo')),
     delGiorno.length ? h('div', { class: 'dati' },
       datoKcal(),
       MACRO.map(([k, nome]) => dato(nome, n0(tot[k]) + ' g', `${quota(k)}% delle calorie`))) : null,
@@ -3690,6 +3714,64 @@ function vistaAlimentazione(giornoRotta) {
         h('td', { class: 'nonspezza' }, fmtData(d)), h('td', { class: 'num' }, n0(t.kcal)),
         obiettivo ? h('td', { class: 'num' }, (t.kcal >= obiettivo ? '+' : '−') + n0(Math.abs(t.kcal - obiettivo))) : null,
         MACRO.map(([k]) => h('td', { class: 'num' }, n0(t[k]))))))))) : null);
+}
+
+/* Pagina Alimentazione: linguette Diario, Piano e consigli, Menù settimanale. #/alimentazione/<giorno> apre il diario di quel giorno. */
+function vistaAlimentazione(arg) {
+  const sez = Object.prototype.hasOwnProperty.call(SEZIONI_ALIMENTAZIONE, arg || '') ? arg || '' : '';
+  const corpo = sez === 'piano' ? aliPiano() : sez === 'menu' ? aliMenu() : aliDiario(arg);
+  return h('div', {},
+    h('div', { class: 'testa' },
+      h('div', {}, h('h1', {}, 'Alimentazione'), h('p', { class: 'sotto largo-testo' }, 'Il diario di quello che mangi, con calorie e macronutrienti, il piano alimentare con i consigli e il menù della settimana.'))),
+    h('nav', { class: 'schede', 'aria-label': 'Sezioni di Alimentazione' }, Object.entries(SEZIONI_ALIMENTAZIONE).map(([c, nome]) =>
+      h('a', { href: '#/alimentazione' + (c ? '/' + c : ''), class: c === sez ? 'attiva' : '', 'aria-current': c === sez ? 'page' : null }, nome))),
+    corpo);
+}
+
+/* Piano e consigli: i piani in uso, cosa ridurre, cosa va bene, le abitudini e la reintroduzione. */
+function aliPiano() {
+  const piani = voci('salute', 'alimentazione').filter(v => v.stato === 'in uso').sort(perData).reverse();
+  const regole = voci('salute', 'regola').sort((a, b) => (a.ordine ?? 999) - (b.ordine ?? 999) || (a.titolo || '').localeCompare(b.titolo || ''));
+  const perGruppo = g => regole.filter(r => r.gruppo === g);
+  const nuova = gruppo => apriModulo('salute', 'regola', null, { gruppo });
+  const elenco = l => h('ul', { class: 'regole' }, l.map(r => h('li', { tabindex: 0, title: 'Modifica', onclick: () => apriModulo('salute', 'regola', r), onkeydown: e => { if (e.key === 'Enter') apriModulo('salute', 'regola', r); } },
+    r.categoria ? h('div', { class: 'categoria' }, r.categoria) : null, h('strong', {}, r.titolo), r.dettaglio ? h('div', { class: 'elenco-nota testo-lungo' }, r.dettaglio) : null)));
+  const sezione = (titolo, g, vuotoTesto) => pannello(titolo, perGruppo(g).length ? elenco(perGruppo(g)) : h('p', { class: 'attenuato' }, vuotoTesto), h('div', { class: 'azioni' }, btn('Aggiungi', () => nuova(g), 'piccolo')));
+  const prove = voci('salute', 'reintroduzione').sort((a, b) => (a.ordine ?? 999) - (b.ordine ?? 999));
+  const esito = e => e === 'ok' ? stato('ok', 'tollerato') : e === 'lieve' ? stato('ritardo', 'sintomi lievi') : e === 'no' ? stato('fuori', 'da evitare') : stato('vuota', 'da provare');
+  return [
+    pannello('Piano in uso', piani.length ? h('ul', { class: 'elenco' }, piani.map(p => h('li', { class: 'cliccabile', tabindex: 0, onclick: () => apriModulo('salute', 'alimentazione', p) },
+      h('div', { class: 'tra' }, h('strong', {}, p.titolo), h('span', { class: 'attenuato' }, [p.calorie ? fmtNum(p.calorie, 0) + ' kcal al giorno' : '', 'dal ' + fmtData(p.data)].filter(Boolean).join(', '))),
+      p.sintesi ? h('div', { class: 'elenco-nota testo-lungo' }, p.sintesi) : null))) : h('p', { class: 'attenuato' }, 'Nessun piano alimentare in uso.'),
+      h('div', { class: 'azioni' }, btn('Aggiungi piano', () => apriModulo('salute', 'alimentazione', null, { data: oggi(), stato: 'in uso' }), 'piccolo'))),
+    h('div', { class: 'colonne-regole' },
+      sezione('Cosa ridurre', 'Da ridurre', 'Nessun alimento da ridurre.'),
+      sezione('Cosa va bene', 'Va bene', 'Nessun alimento indicato.')),
+    sezione('Abitudini', 'Abitudine', 'Nessuna abitudine indicata.'),
+    pannello('Reintroduzione', prove.length ? [h('div', { class: 'scorri' }, h('table', { class: 'cliccabile' },
+      h('thead', {}, h('tr', {}, ['Gruppo', 'Alimento di prova', 'Iniziata', 'Esito', 'Nota'].map(x => h('th', {}, x)))),
+      h('tbody', {}, prove.map(r => h('tr', { tabindex: 0, onclick: () => apriModulo('salute', 'reintroduzione', r) },
+        h('td', {}, h('strong', {}, r.gruppo)), h('td', {}, r.alimento || ''), h('td', { class: 'nonspezza' }, r.data ? fmtData(r.data) : ''), h('td', {}, esito(r.esito)), h('td', { class: 'piccolo' }, r.nota || '')))))),
+      h('p', { class: 'attenuato piccolo' }, 'Un gruppo alla volta, con porzioni crescenti per tre giorni e due o tre giorni di pausa prima del successivo.')] : h('p', { class: 'attenuato' }, 'Nessuna prova di reintroduzione.'),
+      h('div', { class: 'azioni' }, btn('Aggiungi prova', () => apriModulo('salute', 'reintroduzione'), 'piccolo'))),
+  ];
+}
+
+/* Menù settimanale: un giorno per riga, oggi evidenziato. */
+function aliMenu() {
+  const l = voci('salute', 'menu').sort((a, b) => GIORNI_MENU.indexOf(a.giorno) - GIORNI_MENU.indexOf(b.giorno));
+  const oggiNome = GIORNI_MENU[(new Date().getDay() + 6) % 7];
+  const spuntini = l.some(v => v.spuntini);
+  const note = [...new Set(l.map(v => v.nota).filter(Boolean))];
+  if (!l.length) return pannello('', vuoto('Nessun menù. Aggiungi un giorno alla volta, oppure chiedi a Claude di caricarlo.', btn('Aggiungi un giorno', () => apriModulo('salute', 'menu'), 'primario')));
+  return pannello('Menù della settimana' + (l[0].piano ? ', ' + l[0].piano.charAt(0).toLowerCase() + l[0].piano.slice(1) : ''),
+    h('div', { class: 'scorri' }, h('table', { class: 'tabella-menu cliccabile' },
+      h('thead', {}, h('tr', {}, ['Giorno', 'Colazione', spuntini ? 'Spuntini' : null, 'Pranzo', 'Cena'].filter(Boolean).map(x => h('th', {}, x)))),
+      h('tbody', {}, l.map(v => h('tr', { class: v.giorno === oggiNome ? 'oggi' : '', tabindex: 0, title: 'Modifica', onclick: () => apriModulo('salute', 'menu', v), onkeydown: e => { if (e.key === 'Enter') apriModulo('salute', 'menu', v); } },
+        h('td', {}, h('strong', {}, v.giorno), v.giorno === oggiNome ? h('div', { class: 'attenuato piccolo' }, 'oggi') : null),
+        h('td', { 'data-et': 'Colazione' }, v.colazione || ''), spuntini ? h('td', { 'data-et': 'Spuntini' }, v.spuntini || '') : null, h('td', { 'data-et': 'Pranzo' }, v.pranzo || ''), h('td', { 'data-et': 'Cena' }, v.cena || '')))))),
+    note.map(n => h('p', { class: 'attenuato piccolo' }, n)),
+    h('div', { class: 'azioni' }, btn('Aggiungi un giorno', () => apriModulo('salute', 'menu'), 'piccolo')));
 }
 
 /* Riquadro nella pagina Salute: calorie di oggi e collegamento al diario. */

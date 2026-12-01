@@ -39,6 +39,12 @@ const DENTRO_FINANZE = ['patrimonio'];
 /* Sezioni della pagina Finanze, raggiungibili da #/a/finanze/<sezione> e come sottomenu. */
 /* Diario alimentare: pasti della giornata, nell'ordine in cui compaiono. */
 const PASTI = ['Colazione', 'Spuntino', 'Pranzo', 'Merenda', 'Cena', 'Dopocena'];
+/* Piano alimentare: regole (cosa ridurre, cosa va bene, abitudini), menù tipo della settimana e prove di reintroduzione. */
+const GRUPPI_REGOLE = ['Da ridurre', 'Va bene', 'Abitudine'];
+const GIORNI_MENU = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+const ESITI_PROVA = ['ok', 'lieve', 'no'];
+/* Sezioni della pagina Alimentazione, raggiungibili da #/alimentazione/<sezione>. */
+const SEZIONI_ALIMENTAZIONE = { '': 'Diario', piano: 'Piano e consigli', menu: 'Menù settimanale' };
 const SEZIONI_FINANZE = { '': 'Panoramica', conti: 'Conti', movimenti: 'Entrate e uscite', patrimonio: 'Patrimonio', tetti: 'Tetti di spesa' };
 
 const AREE_BASE = [
@@ -125,6 +131,15 @@ const AREE_BASE = [
       c('data', 'Giorno', 'data', { obbl: true }), c('pasto', 'Pasto', 'scelta', { obbl: true, opzioni: PASTI }), c('alimento', 'Alimento', 'testo', { obbl: true, suggerisci: true }),
       c('grammi', 'Quantità in grammi (o ml)', 'numero'), c('kcal', 'Calorie (kcal)', 'numero'), c('proteine', 'Proteine in grammi', 'numero'), c('carboidrati', 'Carboidrati in grammi', 'numero'), c('grassi', 'Grassi in grammi', 'numero'),
       c('stimato', 'Valori stimati', 'si_no'), c('nota', 'Nota', 'lungo')] },
+    regola: { nome: 'Regola alimentare', plur: 'Regole alimentari', titolo: v => v.titolo, colonne: ['gruppo', 'categoria', 'titolo'], campi: [
+      c('gruppo', 'Gruppo', 'scelta', { obbl: true, opzioni: GRUPPI_REGOLE }), c('categoria', 'Categoria (es. Verdure, Carboidrati)', 'testo', { suggerisci: true }),
+      c('titolo', 'Regola', 'testo', { obbl: true }), c('dettaglio', 'Dettaglio (porzioni, eccezioni)', 'lungo'), c('ordine', 'Ordine', 'numero'), c('piano', 'Piano', 'testo', { suggerisci: true })] },
+    menu: { nome: 'Giorno del menù', plur: 'Menù settimanale', titolo: v => v.giorno, colonne: ['giorno', 'colazione', 'pranzo', 'cena'], campi: [
+      c('giorno', 'Giorno', 'scelta', { obbl: true, opzioni: GIORNI_MENU }), c('colazione', 'Colazione', 'lungo'), c('pranzo', 'Pranzo', 'lungo'), c('cena', 'Cena', 'lungo'),
+      c('spuntini', 'Spuntini', 'lungo'), c('piano', 'Piano', 'testo', { suggerisci: true }), c('nota', 'Nota', 'lungo')] },
+    reintroduzione: { nome: 'Prova di reintroduzione', plur: 'Reintroduzione', titolo: v => v.gruppo, colonne: ['ordine', 'gruppo', 'alimento', 'data', 'esito'], campi: [
+      c('gruppo', 'Gruppo', 'testo', { obbl: true }), c('alimento', 'Alimento di prova', 'testo'), c('ordine', 'Ordine', 'numero'), c('data', 'Iniziata il', 'data'),
+      c('esito', 'Esito', 'scelta', { opzioni: ESITI_PROVA }), c('nota', 'Nota', 'lungo')] },
     osservazione: { nome: 'Osservazione', plur: 'Osservazioni e piano', titolo: v => v.titolo, colonne: ['data', 'titolo', 'priorita', 'stato'], campi: [
       c('data', 'Data', 'data', { obbl: true }), c('titolo', 'Titolo', 'testo', { obbl: true }), c('testo', 'Testo', 'lungo'), c('priorita', 'Priorità', 'scelta', { opzioni: ['alta', 'media', 'bassa'] }),
       c('stato', 'Stato', 'scelta', { opzioni: ['aperta', 'in corso', 'chiusa'] }), c('origine', 'Scritta da')] },

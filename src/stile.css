@@ -207,7 +207,6 @@ i.g-barra1{background:var(--serie)} i.g-barra2{background:var(--serie2)}
   .menu a.attiva .conta{background:var(--marca-su);color:var(--marca)}
   .menu-gruppo{display:none}
   .menu a.m-sotto{display:none}
-  .menu a.m-sotto.m-fisso{display:flex;margin-left:0;border-left:1px solid var(--linea)}
   #vista{border-radius:14px;margin:0 8px 16px;padding:1.1rem 16px 2.5rem}
   h1{font-size:1.55rem}
   .solo-largo{display:none}
@@ -442,3 +441,16 @@ a.sito-link:hover strong{color:var(--marca)}
 .tabella-pasti tr.riga-totale td{font-weight:700;border-top:2px solid var(--linea)}
 .barra-kcal{height:.55rem;border-radius:99px;background:var(--linea2);overflow:hidden;margin-top:.35rem;max-width:16rem}
 .barra-kcal span{display:block;height:100%;background:var(--marca);border-radius:99px}
+.regole{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.regole li{padding:.55rem .75rem;border:1px solid var(--linea);border-radius:10px;cursor:pointer}
+.regole li:hover{background:var(--linea2)}
+.regole .categoria{font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tenue)}
+.colonne-regole{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem 1.6rem}
+.tabella-menu td{vertical-align:top;min-width:9rem}
+.tabella-menu tr.oggi td{background:var(--marca-tenue)}
+@media (max-width:820px){
+  .tabella-menu thead{display:none}
+  .tabella-menu tr{display:block;border-bottom:1px solid var(--linea);padding:.5rem .4rem}
+  .tabella-menu td{display:block;min-width:0;padding:.15rem 0;border:0}
+  .tabella-menu td[data-et]::before{content:attr(data-et) ": ";font-weight:600;color:var(--inchiostro2)}
+}
